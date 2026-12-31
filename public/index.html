@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hack My Code: write it, watch it get hacked, fix it</title>
+  <meta name="description" content="Learn web security by attacking your own code. Real attacks, run safely in your browser.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23ff4d2e'/><path d='M12 9l-6 7 6 7M20 9l6 7-6 7' stroke='white' stroke-width='3' fill='none'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">Hack<span>My</span>Code</div>
+    <p class="tagline">Write it. Watch it get hacked. Fix it.</p>
+    <div class="score" id="score" aria-live="polite"></div>
+  </header>
+
+  <nav class="levels" id="levels" aria-label="Levels"></nav>
+
+  <main>
+    <section class="pane code-pane">
+      <p class="owasp" id="owasp"></p>
+      <h1 id="title"></h1>
+      <p class="story" id="story"></p>
+
+      <div class="editor">
+        <div class="editor-bar"><span id="filename"></span><span class="yours">your code, editable</span></div>
+        <div class="editor-body">
+          <pre class="gutter" id="gutter" aria-hidden="true"></pre>
+          <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Your code"></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="attack" id="attack">Attack my code</button>
+        <button id="hint">Hint</button>
+        <button id="fix">Show a fix</button>
+        <button id="reset">Reset</button>
+        <button id="own">Bring your own code</button>
+      </div>
+      <p class="note" id="note" hidden></p>
+    </section>
+
+    <section class="pane stage" id="stage" aria-live="polite">
+      <div class="empty" id="empty">
+        <div class="empty-mark">&gt;_</div>
+        <h2>The attacker is waiting.</h2>
+        <p>Press <b>Attack my code</b>. Real attack inputs run against your function, inside a sandbox in this browser tab.</p>
+      </div>
+      <div id="verdict" class="verdict" hidden></div>
+      <ol id="attacks" class="attacks"></ol>
+      <div id="legit" class="legit" hidden></div>
+      <div id="coach" class="coach" hidden>
+        <div class="coach-buttons">
+          <button id="explain">Why did that happen? <small>Gemma</small></button>
+          <button id="debrief">Write my incident report <small>Snowflake Cortex</small></button>
+        </div>
+        <div id="coach-out" class="coach-out"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="own-dialog">
+    <form method="dialog">
+      <h2>Bring your own code</h2>
+      <p>Paste a function from your own project, in any language. Gemma rewrites it to fit this level and keeps its weaknesses, so you can attack it. Remove passwords and keys first: the text is sent to Google's API.</p>
+      <textarea id="own-code" rows="12" spellcheck="false" maxlength="6000"></textarea>
+      <div class="actions">
+        <button value="cancel">Cancel</button>
+        <button type="button" class="attack" id="own-go">Convert it</button>
+      </div>
+      <p class="note" id="own-note" hidden></p>
+    </form>
+  </dialog>
+
+  <footer>Attacks only ever run against a throwaway database in your own tab. Only test systems you own.</footer>
+
+  <script src="js/levels.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/sandbox.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

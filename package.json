@@ -1,0 +1,12 @@
+{
+  "name": "hack-my-code",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "sql.js": "^1.13.0"
+  }
+}
