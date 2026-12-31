@@ -23,21 +23,38 @@ export const report = (body) => JSON.stringify({ attacks: body.attacks, legit: b
 export async function gemma(system, prompt) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new ApiError(503, 'no Gemma API key is set up on this server.');
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMMA_MODEL}:generateContent`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: system }] },
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { thinkingConfig: { thinkingLevel: 'minimal' } },
-    }),
-    signal: AbortSignal.timeout(45000),
+  const body = JSON.stringify({
+    systemInstruction: { parts: [{ text: system }] },
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    generationConfig: { thinkingConfig: { thinkingLevel: 'minimal' } },
   });
-  if (!response.ok) throw new ApiError(502, `Gemma returned an error (${response.status}).`);
-  const data = await response.json();
-  const text = (data.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? '').join('').trim();
-  if (!text) throw new ApiError(502, 'Gemma returned an empty answer.');
-  return text;
+  // Google sometimes answers 503 "high demand". Try both hosted Gemma models, twice each.
+  const models = [...new Set([GEMMA_MODEL, 'gemma-4-26b-a4b-it', 'gemma-4-31b-it'])];
+  let status = 0;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    for (const model of models) {
+      try {
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          body,
+          signal: AbortSignal.timeout(12000),
+        });
+        status = response.status;
+        if (!response.ok) {
+          if (status === 429 || status >= 500) continue;
+          break;
+        }
+        const data = await response.json();
+        const text = (data.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? '').join('').trim();
+        if (text) return text;
+      } catch {
+        status = status || 504;
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, 800));
+  }
+  throw new ApiError(502, `Gemma is busy right now (${status || 'no answer'}). Try again in a moment.`);
 }
 
 export async function cortex(system, prompt) {
