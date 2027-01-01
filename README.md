@@ -5,11 +5,13 @@
 **Write a function, watch real attacks break it in your browser, fix it, and replay the same attacks until they fail.**
 
 [![Live demo](https://img.shields.io/badge/live%20demo-hack--my--code.vercel.app-ff4d2e)](https://hack-my-code.vercel.app)
+[![Demo video](https://img.shields.io/badge/demo%20video-YouTube-ff0000?logo=youtube&logoColor=white)](https://youtu.be/zH7x65bye-w)
 [![305 CodeFest](https://img.shields.io/badge/305%20CodeFest-December%202026-2743d6)](https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series/)
 [![Node](https://img.shields.io/badge/node-22-12805c?logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![Tests](https://img.shields.io/badge/tests-10%20passing-12805c)](test/levels.test.js)
 
 - **[Live demo](https://hack-my-code.vercel.app)**: runs in the browser, no sign-in, no install
+- **[Demo video](https://youtu.be/zH7x65bye-w)** (1 min 12 s)
 - Built from scratch during **[305 CodeFest Edition, December 2026](https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series/)** (Session B, virtual, solo)
 - Forked from the **[official starter repo](https://github.com/HACKUNIVERSITYWORLDWIDE/starter-hackathon-project)**, as the rules require
 - Category: Best Overall (Devpost). The Gemma and Snowflake challenges depend on the optional AI coach, which needs API keys (see Scope)
