@@ -1,208 +1,142 @@
-<h1 align="center">🚀 Hackathon Starter Project</h1>
-<h3 align="center"><em>Your complete template for a winning hackathon submission — by Hack University</em></h3>
+# Hack My Code
 
----
+![Hack My Code banner: a code editor with a red BREACHED stamp](docs/banner.svg)
 
-## 👋 New to hackathons? Start here
+**Write a function, watch real attacks break it in your browser, fix it, and replay the same attacks until they fail.**
 
-Welcome! This template gives you **everything judges expect in a submission**, already organized. You just fill in the blanks.
+[![Live demo](https://img.shields.io/badge/live%20demo-hack--my--code.vercel.app-ff4d2e)](https://hack-my-code.vercel.app)
+[![305 CodeFest](https://img.shields.io/badge/305%20CodeFest-December%202026-2743d6)](https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series/)
+[![Node](https://img.shields.io/badge/node-22-12805c?logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![Tests](https://img.shields.io/badge/tests-10%20passing-12805c)](test/levels.test.js)
 
-**Quick Start (5 minutes):**
+- **[Live demo](https://hack-my-code.vercel.app)**: runs in the browser, no sign-in, no install
+- Built from scratch during **[305 CodeFest Edition, December 2026](https://codecrunchglobal.vercel.app/hackathons/305-hackathon-series/)** (Session B, virtual, solo)
+- Forked from the **[official starter repo](https://github.com/HACKUNIVERSITYWORLDWIDE/starter-hackathon-project)**, as the rules require
+- Category: Best Overall (Devpost). The Gemma and Snowflake challenges depend on the optional AI coach, which needs API keys (see Scope)
 
-1. **Click the green "Use this template" button** (top right) → "Create a new repository" — or fork/clone this repo.
-2. **Make your repository public** so judges can see it.
-3. Replace the placeholder text in this README with your project info.
-4. Put your code in the repo and fill in the 4 guides below as you go.
-5. Submit your repo link on Devpost before the deadline. Done! ✅
+## The problem
 
----
+Most security lessons for beginners are slides. A student reads that `"SELECT ... WHERE name = '" + name + "'"` is dangerous, nods, and writes the same line the next day, because they never saw it fail.
 
-## 🗺 Repository Map
+Take a login function that builds its query by joining strings. Typing `admin' --` as the username turns the query into `SELECT ... WHERE username = 'admin' --' AND password = 'anything'`. Everything after `--` is a comment, so the password check disappears and the attacker is logged in as admin. Seeing that happen to your own code is what makes the fix stick.
 
+The existing tools either give you a pre-made vulnerable app to poke at, or a quiz. Hack My Code runs the attacks against the function you are editing.
+
+## How it works for the player
+
+![Level 1 start](docs/01-start.png)
+![Level 1 breached](docs/02-breached.png)
+![Level 1 secured](docs/03-secured.png)
+
+1. Pick a level. Each one is a short function with a real weakness already in it.
+2. Edit the code in the left pane, or press Hint or Show a fix if you are stuck.
+3. Press **Attack my code**. The attacks type themselves out one by one.
+4. For SQL levels you see the exact query your database received, with the attacker's characters painted red.
+5. Each attack is stamped BREACHED or BLOCKED, with what the attacker got ("Dumped the admin password").
+6. Fix the code and press the button again. The same attacks replay against your new version.
+7. A level only counts as secured when every attack fails **and** every real user can still do their job. Deleting all quotes or returning nothing does not pass.
+
+The four levels:
+
+- **The Login Door:** SQL injection in a login query (3 attacks).
+- **The Leaky Search Box:** UNION-based data theft through a product search (2 attacks).
+- **Somebody Else's Order:** broken access control, where a safe query still lets Alice read Bob's order (2 attacks).
+- **The Friendly Comment:** cross-site scripting through unescaped HTML (3 attacks).
+
+Other details:
+
+- Progress and your code are saved in the browser's local storage.
+- The page respects `prefers-reduced-motion` and the animation can be skipped with a click.
+- Ctrl+Enter attacks, Tab indents.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  E[Editor] --> W[Web Worker]
+  W --> S[(SQLite in WebAssembly)]
+  W --> R[Attack report]
+  E --> F[Sandboxed iframe]
+  F --> R
+  R --> UI[Attack cards and verdict]
+  UI -->|optional| A[Vercel API]
+  A --> G[Gemma]
+  A --> C[Snowflake Cortex]
 ```
-starter-hackathon-project/
-├── README.md            ← your project's front page (this file — fill it in!)
-├── devpost/             ← 🏆 how to submit on Devpost + write-up template
-├── prototype/           ← ⚙️ how to document setup so judges can run your code
-├── presentation/        ← 🎤 8-slide pitch structure + speaking guide
-└── demo-video/          ← 🎬 2-minute video script + recording playbook
+
+- [public/js/levels.js](public/js/levels.js): the four levels, their attacks, the fixes and the "real users" checks.
+- [public/js/engine.js](public/js/engine.js): runs one call of your function and decides if an attack succeeded. Shared by the browser and the tests.
+- [public/js/worker.js](public/js/worker.js): runs your code off the page so an infinite loop is killed after 3 seconds.
+- [public/js/sandbox.js](public/js/sandbox.js): the worker bridge, and the sandboxed iframe for the XSS level.
+- [api/](api): three Vercel functions for the AI features. Keys stay on the server.
+
+## Scope
+
+| Part | Status |
+|---|---|
+| SQL attacks | Real. Your code runs against a real SQLite engine (sql.js, WebAssembly) in your tab. The data in it is made up. |
+| XSS attacks | Real. The output is rendered in an iframe with `sandbox="allow-scripts"` and a CSP that blocks all network, so the injected script actually runs and is detected. |
+| Level checks | Real. Each level is covered by tests (below). |
+| Gemma explanation, code conversion | Implemented against the Gemini API and tried against the live API, where both work. Needs `GEMINI_API_KEY`. Google sometimes answers 503 when busy, so the server retries and falls back to the second hosted model. |
+| Snowflake incident report | Implemented against the Cortex REST API. Needs `SNOWFLAKE_ACCOUNT` and `SNOWFLAKE_PAT`. Not verified against the live API yet. |
+
+Without keys the two AI buttons show a built-in lesson for the level instead.
+
+## Run it
+
+Needs Node 22 or newer.
+
+```bash
+git clone https://github.com/AIVIETNAM-AIO-felixdoit/hack-my-code.git
+cd hack-my-code
+npm install
+cp .env.example .env   # optional, only for the AI buttons
+npm start              # http://localhost:3050
+npm test
 ```
 
-**Your submission needs 5 things** — each one has a full guide:
+| Variable | Needed for | Meaning |
+|---|---|---|
+| `GEMINI_API_KEY` | Gemma buttons | Key from Google AI Studio |
+| `GEMMA_MODEL` | optional | Defaults to `gemma-4-26b-a4b-it` |
+| `SNOWFLAKE_ACCOUNT` | Incident report | Account identifier, for the `snowflakecomputing.com` host |
+| `SNOWFLAKE_PAT` | Incident report | Programmatic access token |
+| `SNOWFLAKE_MODEL` | optional | Defaults to `llama3.1-8b` |
 
-| # | Component | Guide | What's inside |
-|---|-----------|-------|---------------|
-| 1 | Project code + README | You are here 📍 | Fill-in template below |
-| 2 | Devpost write-up | [devpost/README.md](devpost/README.md) | Step-by-step submission + copy-paste write-up template |
-| 3 | Working prototype | [prototype/README.md](prototype/README.md) | Setup docs, .env safety, judge-proof fallbacks |
-| 4 | Presentation | [presentation/README.md](presentation/README.md) | 8-slide structure, timing, Q&A prep, demo insurance |
-| 5 | Demo video (2–3 min) | [demo-video/README.md](demo-video/README.md) | Timestamped script, recording & upload checklist |
+## Results
 
-> 💡 **Tip:** A simple, working, well-explained project beats a complex, broken one. Clarity over complexity — always.
+```bash
+npm test
+```
 
----
+10 tests, all passing. For every level the tests check two things: every attack breaches the starter code, and the reference fix blocks every attack while every legitimate user check still passes. Two more tests check that cheating does not win: a function that returns nothing, and a "fix" that just deletes quotes (which also breaks the user named O'Brien).
 
-<h1 align="center">✨ Your Project Starts Here ✨</h1>
+I also played all four levels end to end in headless Chrome against the deployed site: the starter code was breached in each level and the fix was accepted in each level.
 
-> **How to use this template:** every section below has a 🧠 *why judges care*, a ✍️ *how to write it* (with sentence starters you can steal), and a real example. Delete the helper text once you've written yours — what's left IS your project README.
+## Bugs found while building
 
----
+Playing the first build in a real browser showed that code with an infinite loop made the player wait 3 seconds for every attack and every user check, about 18 seconds in total. After the first timeout the remaining calls are now skipped, so the player sees the error at once.
 
-# 🏷 Project Name + Tagline
+A second problem was visual. The monospace font joined `--` into a single dash, so the SQL comment attack looked like a different query from the one the database received. Ligatures are now turned off for the whole page.
 
-**🧠 Why judges care:** it's the first thing they read. A name + one vivid line can make them *want* to scroll down.
+The seed data includes a user named O'Brien on purpose. A "fix" that just deletes quotes blocks every attack, but then O'Brien cannot log in. The real-user checks catch that, and a test covers it.
 
-**✍️ How to write it:** name it like a product, not a homework assignment. Then add one line: **[Product] helps [who] do [what] by [how].**
+## Limits
 
-| 😴 Plain | 🔥 Better |
-|---------|-----------|
-| "Hackathon Project — a flashcard app" | "**Cramless** — turn 80 pages of lecture notes into a study deck before your coffee gets cold ☕" |
+- **Only JavaScript and SQLite.** The "bring your own code" button asks Gemma to port a function from another language, and I have not tested how well that works.
+- **Four levels.** Other classes of bugs (path traversal, weak passwords, CSRF) are not covered.
+- **The attacks are fixed.** A clever fix that blocks these attacks but fails against a different payload would still pass.
+- **Not a scanner.** It teaches by example. It does not audit your real projects.
 
-🛠 *Stuck on a name?* Try https://namelix.com (AI name generator) or smash two words together (Snap+Chat, Insta+Gram...).
+What's next:
 
----
+1. Check the Snowflake incident report against the live Cortex API, and add tests for the output handling of both AI features.
+2. Add levels for path traversal and password storage.
+3. Generate extra attack payloads per level so fixes are tested against more than the fixed set.
 
-# 💡 Inspiration (the story)
+## Credits and license
 
-**🧠 Why judges care:** they fund/reward problems they BELIEVE. A story makes your problem real; a generic statement makes it forgettable.
-
-**✍️ How to write it:** start with a moment, not a market. Sentence starters:
-
-- "It started when one of us…"
-- "We asked 10 friends and 8 of them said…"
-- "The night before finals, we realized…"
-
-**Example:** *"It started when Maria spent 3 hours making flashcards the night before her bio final — and fell asleep before she could study them. We asked around: every single classmate had done the same thing. Studying tools shouldn't take longer than studying."*
-
-🛠 *Need a stat to back it up?* Search https://statista.com or Google Scholar — one number is plenty.
-
----
-
-# ⚡ What It Does
-
-**🧠 Why judges care:** if they can't repeat what your app does in one sentence, you lose them.
-
-**✍️ How to write it:** describe the user's journey in 3 beats — **they bring X → your app does Y → they walk away with Z.** No tech words allowed yet (no "API", no "model", no "database").
-
-**Example:** *"Drop in your messy lecture notes. Cramless reads them, finds what's actually testable, and hands you back a ready-to-study flashcard deck — in under 10 seconds."*
-
-✨ Bonus: add a screenshot or GIF right here. A picture of the product working is worth 500 words of description (record one fast with https://gifcap.dev).
-
----
-
-# 🔧 How We Built It
-
-**🧠 Why judges care:** this is where technical judges check you actually built something. Specifics = credibility.
-
-**✍️ How to write it:** don't just list logos — say one sentence about WHAT each piece does for you.
-
-- **Frontend:** React — *"the deck editor and review screen"*
-- **Backend:** Node.js + Express — *"handles uploads and talks to the AI"*
-- **AI / APIs:** OpenAI API — *"extracts key concepts from raw notes"*
-- **Database:** Firestore — *"saves decks per user"*
-- **Design / Team tools:** Figma, GitHub Projects
-
-✨ Bonus points: a tiny architecture diagram (draw it free at https://excalidraw.com) showing how the pieces talk to each other.
-
----
-
-# 🧗 Challenges We Ran Into
-
-**🧠 Why judges care:** this is the most HUMAN section. Struggle + fix = a team that can actually ship.
-
-**✍️ How to write it:** use the formula **"We hit X → we tried Y → we landed on Z."** Never write "we faced many challenges" — name ONE real one.
-
-**Example:** *"Our AI kept turning definitions into riddles 🙃. We rewrote the prompt 14 times, then added a validation pass that rejects any card without a clear answer. Card quality went from 'meme material' to 'actually useful.'"*
-
----
-
-# 🏅 Accomplishments That We're Proud Of
-
-**🧠 Why judges care:** confidence is contagious. This is your highlight reel — own it.
-
-**✍️ How to write it:** numbers and firsts. "First time any of us deployed an app", "works end-to-end in 9 seconds", "survived 25 test uploads without crashing".
-
-**Example:** *"In 12 hours, four people who met at check-in shipped a working AI product — deployed, demoed, and already used by 6 classmates sitting near us."*
-
----
-
-# 📚 What We Learned
-
-**🧠 Why judges care:** hackathons are learning events — judges literally score growth at student events.
-
-**✍️ How to write it:** one technical lesson + one team lesson beats five vague ones.
-
-**Example:** *"Technical: prompt engineering is 10% writing and 90% testing. Team: assigning one 'integration owner' in hour two saved us from merge hell at 3 AM."*
-
----
-
-# 🔮 What's Next
-
-**🧠 Why judges care:** it shows the idea has a life after tonight — that's what "potential" scores mean.
-
-**✍️ How to write it:** 3 steps max, increasing ambition. **Next week → next semester → the dream.**
-
-**Example:**
-- *Next week:* shareable deck links
-- *Next semester:* pilot with FIU study groups
-- *The dream:* the default study tool for every intro course in Florida
-
----
-
-# 👥 Team Members
-
-**🧠 Why judges care:** they want to know who did what — and so do future recruiters reading your repo.
-
-**✍️ How to write it:** name, role, one thing they owned, link. Make each person findable!
-
-**Example:**
-
-| Name | Role | Owned | Find them |
-|------|------|-------|-----------|
-| Maria P. | Frontend | Deck editor UI | [GitHub](https://github.com/) · [LinkedIn](https://linkedin.com/) |
-| Dev K. | Backend / AI | Prompt pipeline | [GitHub](https://github.com/) · [LinkedIn](https://linkedin.com/) |
-
----
-
-# ✅ Final Submission Checklist
-
-Check everything off before the deadline:
-
-- [ ] Repository is **public**
-- [ ] Main README filled in (this file)
-- [ ] Code pushed and runs (or prototype is well-demonstrated)
-- [ ] [devpost/README.md](devpost/README.md) completed and copied to Devpost
-- [ ] [prototype/README.md](prototype/README.md) has working setup steps
-- [ ] Slides ready ([presentation/README.md](presentation/README.md))
-- [ ] Demo video recorded & uploaded ([demo-video/README.md](demo-video/README.md))
-- [ ] All links work in incognito mode (test them!)
-- [ ] Submitted on Devpost **before the deadline**
-
----
-
-# 🛠 Helpful Resources
-
-**Writing & READMEs**
-- README Generator — https://readme.so/
-- GitHub README Guide — https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes
-- Awesome README examples — https://github.com/matiassingers/awesome-readme
-
-**Visuals**
-- Excalidraw (architecture diagrams) — https://excalidraw.com
-- GifCap (record a product GIF in-browser) — https://gifcap.dev
-- Shields.io (README badges) — https://shields.io
-
-**Pitch & Submission**
-- Google Slides — https://docs.google.com/presentation/
-- Canva Pitch Templates — https://www.canva.com/presentations/templates/pitch-deck/
-- Devpost — https://devpost.com/
-
-**Free builder tools**
-- Google Cloud Free Tier — https://cloud.google.com/free
-- Vercel (free hosting) — https://vercel.com
-- MLH Hacker Resources — https://hackp.ac/resources
-
----
-
-<p align="center"><strong>Built with ❤️ by the Hack University community. No prior experience required — just show up and build.</strong></p>
-
+- [sql.js](https://github.com/sql-js/sql.js) (MIT) provides SQLite in WebAssembly.
+- Fonts: Archivo and JetBrains Mono from Google Fonts.
+- Attack and fix categories follow the OWASP Top 10 naming.
+- The attacks only ever run against a throwaway in-memory database. Only test systems you own.

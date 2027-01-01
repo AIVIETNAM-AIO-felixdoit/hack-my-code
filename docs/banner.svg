@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" role="img" aria-label="Hack My Code banner: a code editor with a red BREACHED stamp">
+  <rect width="1200" height="400" fill="#f3efe6"/>
+  <rect x="610" y="60" width="520" height="280" rx="14" fill="#1b1922" stroke="#17151a" stroke-width="4"/>
+  <rect x="610" y="60" width="520" height="38" rx="14" fill="#2a2734"/>
+  <text x="632" y="85" font-family="monospace" font-size="15" fill="#ece8f4">login.js</text>
+  <g font-family="monospace" font-size="17" fill="#ece8f4">
+    <text x="634" y="140">async function login(db, user, pass) {</text>
+    <text x="654" y="172">const sql = "SELECT * FROM users</text>
+    <text x="654" y="204">  WHERE username = '" + user + "'";</text>
+    <text x="654" y="236">return db.get(sql);</text>
+    <text x="634" y="268">}</text>
+  </g>
+  <rect x="842" y="177" width="52" height="40" rx="4" fill="#ff4d2e"/>
+  <text x="852" y="204" font-family="monospace" font-size="17" fill="#fff">user</text>
+  <g transform="rotate(-8 900 290)">
+    <rect x="780" y="255" width="250" height="64" rx="8" fill="none" stroke="#ff4d2e" stroke-width="7"/>
+    <text x="805" y="302" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="38" fill="#ff4d2e">BREACHED</text>
+  </g>
+  <text x="70" y="170" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="78" fill="#17151a">HACK</text>
+  <rect x="70" y="190" width="150" height="76" fill="#ff4d2e"/>
+  <text x="84" y="250" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="66" fill="#fff">MY</text>
+  <text x="240" y="250" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="66" fill="#17151a">CODE</text>
+  <text x="72" y="318" font-family="Arial, sans-serif" font-weight="700" font-size="24" fill="#625d68">Write it. Watch it get hacked. Fix it.</text>
+</svg>
